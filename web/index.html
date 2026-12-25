@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Touchline · Match replay</title>
+  <link rel="icon" href="mark.svg">
+  <link rel="stylesheet" href="style.css?v=23">
+  <link rel="preload" href="geist.woff2" as="font" type="font/woff2" crossorigin>
+  <script type="module" src="app.js?v=23"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+  <a class="brand" href="./"><img src="mark.svg" alt="">Touchline</a>
+  <nav aria-label="Workspace"><button id="replay" aria-current="page">Match replay</button><button id="table">Player stats</button></nav>
+  <div class="actions">
+    <button id="notes" aria-label="Data notes"><i data-icon="info"></i><span>Data notes</span></button>
+    <button id="export" aria-label="Export clip" disabled><i data-icon="download"></i><span>Export clip</span></button>
+  </div>
+</div></header>
+<main class="wrap">
+  <div id="loading" role="status"><span id="message">Loading match…</span><button id="retry" hidden>Retry</button></div>
+  <div id="workspace" hidden>
+    <div class="head">
+      <div class="teams">
+        <svg class="crest" viewBox="0 0 36 42" aria-hidden="true"><path fill="#1552dd" d="M18 0 35 5V20Q35 34 18 42Q1 34 1 20V5Z"/><path stroke="#649dff" stroke-width="1.5" fill="none" d="M18 3 32 7V20Q32 32 18 39Q4 32 4 20V7Z"/><path fill="white" d="M9 11H27V16H21V31L15 28V16H9Z"/></svg>
+        Home <strong id="score"></strong> Away
+        <svg class="crest" viewBox="0 0 36 42" aria-hidden="true"><path fill="#cf1c35" d="M1 3H35V21Q35 34 18 42Q1 34 1 21Z"/><path fill="#fa4a46" d="M3 5H33V20Q33 32 18 39Q3 32 3 20Z"/><path fill="#b91d34" d="M9 5H15V37L9 32ZM21 5H27V32L21 37Z"/><path fill="white" d="M18 9 30 27H24L18 18 12 27H6Z"/></svg>
+        <span class="half" id="half"></span><time id="clock"></time>
+      </div>
+      <div class="modes" id="modes" role="group" aria-label="Pitch view">
+        <button data-view="pitch" aria-pressed="true"><i data-icon="pitch"></i>Pitch</button>
+        <button data-view="shape" aria-pressed="false"><i data-icon="shape"></i>Team shape</button>
+        <button data-view="space" aria-pressed="false"><i data-icon="space"></i>Space</button>
+        <button data-view="heat" aria-pressed="false"><i data-icon="heat"></i>Heatmap</button>
+      </div>
+    </div>
+    <section id="board" aria-label="Match replay">
+      <div id="field">
+        <canvas id="pitch" width="1140" height="740" role="img" aria-label="Player positions. Select a player from Player stats for details."></canvas>
+        <div class="fieldfoot">
+          <div id="legend"><span><b class="blue"></b>Home</span><span><b class="red"></b>Away</span><span><i data-icon="ball"></i><span id="ball">Ball</span></span></div>
+          <div class="layers"><button id="passes" aria-pressed="false">Pass map <b></b></button>
+          <button id="trails" aria-pressed="true">Trails <b></b></button></div>
+        </div>
+      </div>
+      <aside>
+        <article id="stats">
+          <div class="row"><h2>Match stats</h2><span id="asof"></span></div>
+          <div class="stat possession"><strong id="home"></strong><span>Possession</span><strong id="away"></strong></div>
+          <div id="split"><div></div></div>
+          <div class="stat"><strong id="p0"></strong>Passes<strong id="p1"></strong></div>
+          <div class="stat"><strong id="s0"></strong>Shots<strong id="s1"></strong></div>
+        </article>
+        <article id="person" hidden>
+          <div class="row"><h2 id="name"></h2><button aria-label="Close player" id="closePlayer"><i data-icon="close"></i></button></div>
+          <div id="metrics"></div>
+          <button class="action" id="heat">Show heatmap</button>
+        </article>
+        <article id="moments">
+          <div class="row"><h2>Key moments</h2><select id="filter" aria-label="Filter key moments"><option>Goals</option><option>All shots</option></select></div>
+          <div id="list"></div>
+          <p>Choose a shot to see the 12-second build-up.</p>
+        </article>
+      </aside>
+      <article class="player">
+        <div class="controls">
+          <button id="previous" aria-label="Back 10 seconds" title="Back 10 seconds"><i data-icon="previous"></i></button>
+          <button id="play" aria-label="Play"><i data-icon="play"></i></button>
+          <button id="forward" aria-label="Forward 10 seconds" title="Forward 10 seconds"><i data-icon="forward"></i></button>
+          <select id="rate" aria-label="Playback speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+        </div>
+        <div class="progress"><div id="rail"></div><input id="seek" type="range" min="1" max="141156" aria-label="Match time"></div>
+        <span class="readout"><strong id="time"></strong> / <span id="total"></span></span>
+      </article>
+    </section>
+    <article id="roster" hidden>
+      <div class="row"><h2>Player stats</h2><button id="back" class="action">Back to replay</button></div>
+      <p id="rosterTime"></p><div id="tables"></div>
+    </article>
+    <footer><span id="help"></span><span>Tracking by <a href="https://github.com/metrica-sports/sample-data" target="_blank" rel="noopener">Metrica Sports</a> · Sample Game 2</span></footer>
+  </div>
+</main>
+<dialog id="about">
+  <form method="dialog"><button aria-label="Close data notes"><i data-icon="close"></i></button></form>
+  <h2>Reading the replay</h2>
+  <p>This is <a href="https://github.com/metrica-sports/sample-data" target="_blank" rel="noopener">Metrica Sports Sample Game 2</a>, recorded at 25 frames per second on a 105 × 68 m field. Numbers identify anonymous tracks. The colors and badges are illustrative. The clock follows the recording, including added time.</p>
+  <h3>Timing and possession</h3>
+  <p>Goals count when the shot ends. Passes and shots count when they start. The possession estimate uses time after passes, recoveries, set pieces and shots until the next action or a short cutoff. Unknown time is excluded. A missing ball stays hidden.</p>
+  <h3>Movement and space</h3>
+  <p>Player speed and distance use 0.4 second intervals and exclude missing or implausible movement. Team shape connects the outermost outfield players. Space assigns each spot to the nearest player. Neither predicts who will get the ball first.</p>
+  <p>The pass map connects the recorded ball positions at the start and end of passes in the last 12 seconds. It skips missing endpoints. The arrows show direction, not flight paths.</p>
+  <p>Heatmaps show relative time spent at each position up to the replay clock. Yellow to red means more time. Teams change ends at halftime. Select a player on the pitch or in Player stats.</p>
+  <h3>Export</h3>
+  <p>Record up to 16 seconds from the current frame at normal speed with the selected overlays. Keep the tab visible. MP4 availability depends on the browser.</p>
+</dialog>
+</body></html>
